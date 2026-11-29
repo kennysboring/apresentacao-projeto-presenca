@@ -1,0 +1,59 @@
+# Presente: protótipo funcionando (banco + API + sistema web). Dados FICTÍCIOS.
+#
+#   docker compose up -d --build     sobe tudo
+#   docker compose down              para (os dados ficam)
+#   docker compose down -v           para e APAGA os dados, inclusive as digitais
+#
+# Sistema web: http://localhost:8080/web/
+name: presente-prototipo
+
+services:
+  banco:
+    build: ./banco
+    image: presente-prototipo-banco
+    container_name: presente-prototipo-banco
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+      - --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION,ONLY_FULL_GROUP_BY
+      - --skip-name-resolve
+    # Senhas só deste protótipo. O banco não abre porta para fora: só a API fala com ele.
+    environment:
+      MYSQL_ROOT_PASSWORD: root_local
+      MYSQL_DATABASE: controle_presenca
+      APP_DB_USER: presente_app
+      APP_DB_PASSWORD: app_local
+      MIGRATION_DB_USER: presente_migracao
+      MIGRATION_DB_PASSWORD: migracao_local
+      BACKUP_DB_USER: presente_backup
+      BACKUP_DB_PASSWORD: backup_local
+      TZ: UTC
+    volumes:
+      - dados:/var/lib/mysql
+    healthcheck:
+      # Só responde pela rede depois que os scripts de criação terminam.
+      test: ["CMD-SHELL", "MYSQL_PWD=root_local mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 40s
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    image: presente-prototipo-api
+    container_name: presente-prototipo-api
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      DB_HOST: banco
+      JWT_SEGREDO: prototipo-apresentacao-presente-2026-troque-em-producao
+    ports:
+      - "${PORTA:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  dados:
+    name: presente_prototipo_dados

@@ -1,0 +1,7 @@
+/* Ajustes do protótipo funcionando sobre o CSS das telas do Presente. */
+
+/* Selo "Chamada aberta" nos cartões claros de "Minhas turmas" */
+.card .live-badge { white-space: nowrap; }
+
+/* Tabela do painel: a coluna do botão não quebra linha */
+.t td:last-child { white-space: nowrap; }

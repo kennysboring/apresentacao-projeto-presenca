@@ -1,0 +1,5 @@
+# Faz o cliente mysql (usado pelo entrypoint para rodar os scripts de
+# inicialização) falar utf8mb4. Sem isso, o 04_dados_referencia.sql do grupo,
+# que não tem "SET NAMES utf8mb4", grava "Matemática" como "MatemÃ¡tica".
+[client]
+default-character-set = utf8mb4
